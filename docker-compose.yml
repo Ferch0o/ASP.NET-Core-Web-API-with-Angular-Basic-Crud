@@ -1,0 +1,29 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-DevOnlyP@ssw0rd9}
+    volumes:
+      - datos_sql:/var/opt/mssql
+
+  backend:
+    build: ./webapi
+    restart: unless-stopped
+    environment:
+      DB_CONNECTION: "Server=db,1433;Database=testdb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-DevOnlyP@ssw0rd9};TrustServerCertificate=True;Encrypt=False;"
+    depends_on:
+      - db
+
+  frontend:
+    build: ./angular
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:80"
+    depends_on:
+      - backend
+
+volumes:
+  datos_sql:
